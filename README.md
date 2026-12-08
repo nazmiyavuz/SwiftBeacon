@@ -1,4 +1,14 @@
-# SwiftBeacon
+<p align="center">
+  <img src="Assets/SwiftBeacon.png"
+       alt="SwiftBeacon"
+       width="128">
+</p>
+
+<h1 align="center">SwiftBeacon</h1>
+
+<p align="center">
+  Lightweight logging for Swift.
+</p>
 
 SwiftBeacon is a lightweight Swift logging library for application development and local diagnostics on iOS and macOS. It provides eight severity levels, lazy message evaluation, and automatic source context. It uses Apple's unified logging and has no external dependencies.
 

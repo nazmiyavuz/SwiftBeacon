@@ -73,21 +73,21 @@ Attempted calls are not the same as confirmed unified logging output. Release ap
 
 ## Application icon
 
-The asset catalog uses a single-size iOS App Icon slot:
+The example uses the approved SwiftBeacon pastel beacon icon in the single-size iOS App Icon slot:
 
-`SwiftBeaconExample/Assets.xcassets/AppIcon.appiconset/`
+`SwiftBeaconExample/Assets.xcassets/AppIcon.appiconset/AppIcon.png`
 
-Provide a **1024×1024** PNG (for example `AppIcon.png`) and set the `filename` in that folder’s `Contents.json`. Xcode 16.4 generates the required icon sizes at build time. Do not commit a temporary design unless the project owner has approved it.
+Xcode 16.4 generates the required icon sizes at build time. The same artwork is used for repository branding at [`../../Assets/SwiftBeacon.png`](../../Assets/SwiftBeacon.png).
 
 ## Screenshots
 
 Verified Simulator captures in [`Screenshots/`](Screenshots/):
 
-| File | Description |
-|---|---|
-| [`iphone-playground.png`](Screenshots/iphone-playground.png) | Playground tab on iPhone (light) |
-| [`iphone-playground-dark.png`](Screenshots/iphone-playground-dark.png) | Playground tab on iPhone (dark) |
-| [`ipad-playground.png`](Screenshots/ipad-playground.png) | Playground tab on iPad (light) |
+| File                                                                   | Description                      |
+| ---------------------------------------------------------------------- | -------------------------------- |
+| [`iphone-playground.png`](Screenshots/iphone-playground.png)           | Playground tab on iPhone (light) |
+| [`iphone-playground-dark.png`](Screenshots/iphone-playground-dark.png) | Playground tab on iPhone (dark)  |
+| [`ipad-playground.png`](Screenshots/ipad-playground.png)               | Playground tab on iPad (light)   |
 
 Still needed for manual capture (UI automation unavailable in this environment):
 
