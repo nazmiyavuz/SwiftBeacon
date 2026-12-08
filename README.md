@@ -10,11 +10,11 @@
   Lightweight logging for Swift.
 </p>
 
-SwiftBeacon is a lightweight Swift logging library for application development and local diagnostics on iOS and macOS. It provides eight severity levels, lazy message evaluation, and automatic source context. It uses Apple's unified logging and has no external dependencies.
+SwiftBeacon is a lightweight Swift logging library for application development and local diagnostics on iOS, iPadOS, and macOS. It provides eight severity levels, lazy message evaluation, and automatic source context. It uses Apple's unified logging and has no external package dependencies.
 
 ## Installation
 
-SwiftBeacon is distributed through [Swift Package Manager](https://www.swift.org/documentation/package-manager/). It requires Swift tools 6.0 or later and supports iOS 15+ and macOS 12+.
+SwiftBeacon is distributed through [Swift Package Manager](https://www.swift.org/documentation/package-manager/). It requires Swift tools 6.0 or later and supports iOS/iPadOS 15.0+ and macOS 12.0+.
 
 ### In Xcode
 
@@ -38,7 +38,36 @@ Then add the library product to the consuming target's `dependencies` array:
 
 Use `import SwiftBeacon` in that target's Swift files.
 
-**Version note:** This README describes the current unreleased source. Published `1.0.1` declared iOS 12+ and macOS 12+, suppressed Release output while still evaluating and formatting messages, and retained a plain-text fallback for older iOS versions. The current source raises the iOS minimum to 15, uses Apple's `Logger` only, and adds Release message laziness, checked `Sendable` conformance, `Beaconable` convenience methods, and `SwiftBeacon.shared` after that tag.
+**Version note:** This README describes the current unreleased `2.0.0` source while installation snippets still pin the last published tag, `1.0.1`. Published `1.0.1` declared iOS 12+ and macOS 12+, suppressed Release *output* while still evaluating and formatting messages, retained a plain-text fallback on older OS versions, and shipped CocoaPods. The current source raises the iOS/iPadOS minimum to 15.0, uses Apple's `Logger` only, skips Release message evaluation and formatting, and adds checked `Sendable` conformance, `Beaconable` convenience methods, and `SwiftBeacon.shared`.
+
+**Immediately before publishing `2.0.0`:** change both installation snippets from `1.0.1` to `2.0.0` (Xcode “Up to Next Major Version” starting version and the SwiftPM `from:` version), then remove or rewrite this version note for the published release.
+
+## Migrating from 1.x to 2.0.0
+
+### Platform and distribution
+
+- Raise your app’s minimum iOS/iPadOS deployment target to **15.0** if it is lower. macOS remains **12.0**.
+- CocoaPods distribution is removed. Adopt Swift Package Manager using the installation steps above.
+- To drop SwiftBeacon from an existing Podfile without removing other pods, delete only the SwiftBeacon line (for example `pod 'SwiftBeacon'` or a git/tag variant of that dependency), then run `pod install` so CocoaPods updates the lockfile and workspace. Leave every other `pod` entry unchanged.
+
+### Logging behavior
+
+- The legacy plain-text `print` fallback is gone. Debug builds use Apple’s `Logger` / unified logging exclusively.
+- In builds without `DEBUG` (including standard Release), SwiftBeacon does **not** evaluate or format message expressions and does not emit output. In 1.x, Release still evaluated and formatted messages even when output was suppressed.
+- Move required side effects out of logging expressions so they run in both Debug and Release:
+
+```swift
+// Avoid: logger.info(saveApplicationData())
+
+let result = saveApplicationData()
+logger.info(result)
+```
+
+### API continuity
+
+- Existing public severity methods (`trace` through `fault`), `init()`, `init(logName:)`, `Beaconable` requirements, and `LogLevel` cases remain available for SPM consumers on supported platforms.
+- `SwiftBeacon.shared` is optional convenience; existing default and named instances still work.
+- Dependency injection via `any Beaconable` (and concrete `SwiftBeacon` values) remains supported. Custom conformers define their own evaluation rules; SwiftBeacon’s Debug-only contract does not apply to them automatically.
 
 ## Example Application
 
@@ -100,7 +129,7 @@ Logging depends on whether `DEBUG` is defined **when the SwiftBeacon library tar
 - **Debug:** All eight methods evaluate the message expression once, format it, include source context when enabled, and attempt output through Apple's `Logger`. A logging tool's filters and privacy settings can affect what you see.
 - **Release:** None of the eight methods evaluate or format the message, emit output, or include source context. This includes `error`, `critical`, and `fault`.
 
-There is no runtime switch to enable Release logging. Custom build configurations may define `DEBUG` differently; the compilation condition, not the configuration name, determines the behavior.
+There is no runtime switch to enable Release logging. Custom build configurations may define `DEBUG` differently; the compilation condition, not the configuration name, determines the behavior. Skipping message evaluation is not a claim of absolutely zero Release overhead: ordinary Swift work such as accessing `shared` can still run.
 
 ### Lazy message evaluation
 

@@ -10,31 +10,36 @@ even if GitHub Release publication fails.
 
 ## [Unreleased]
 
+## [2.0.0]
+
 ### Added
 
-- `SwiftBeacon.shared` provides an immutable default logger instance for convenient logging without creating a separate instance.
-- `SwiftBeacon` has compiler-checked `Sendable` conformance.
-- `Beaconable` convenience methods capture the caller's source context when logging through the protocol.
-- A Swift Testing regression suite and GitHub Actions CI check Debug and Release behavior. CI also compiles the package for a generic iOS Simulator.
-- Stable version tags can publish a GitHub Release with curated and GitHub-generated notes after the tagged source passes verification.
+- Checked `Sendable` conformance on `SwiftBeacon`.
+- Shared immutable logger instance (`SwiftBeacon.shared`).
+- `Beaconable` convenience methods that capture the caller's source context.
+- Swift Testing regression suite covering Debug and Release message evaluation.
+- SwiftUI example application with Playground, Evaluation, and Injection demonstrations.
+- Continuous integration on `main` and `development` (library Debug/Release tests, generic iOS Simulator library build, and example application Debug/Release builds).
+- Automated GitHub Release publishing for stable semantic version tags after verification.
 
 ### Changed
 
-- The package uses SwiftPM's standard `Sources` and `Tests` layout.
-- The minimum iOS deployment target is 15.0. Apps that still target iOS 12–14 cannot adopt this unreleased line without raising their own deployment floor.
-- Debug logging always uses Apple's `Logger`. Legacy availability branching around the logging backend has been removed.
-- The README documents the `DEBUG` compilation condition, lazy message evaluation, and OSLog privacy behavior for the current Logger-only backend.
+- Standard Swift Package Manager directory structure (`Sources/` and `Tests/`).
+- Minimum iOS deployment target raised to 15.0 (iPadOS follows the iOS floor). macOS remains 12.0.
+- Unified logging always uses Apple's `Logger` on supported platforms.
+- Public API documentation refined for severity levels, initializers, `shared`, and Debug-only evaluation.
+- README and installation documentation updated for Swift tools 6.0, SPM-only distribution, and Release laziness.
 
 ### Fixed
 
-- SwiftBeacon no longer evaluates or formats message expressions in builds without `DEBUG`, including standard Release builds. Move any required side effects out of logging calls.
-- API documentation now describes the severity levels and initializer availability accurately.
+- Unnecessary message evaluation and formatting in builds without `DEBUG` (including standard Release). Keep required side effects outside logging expressions.
+- Incorrect or outdated documentation about availability branching, CocoaPods, and Release behavior.
 
 ### Removed
 
-- CocoaPods distribution and the legacy example project. CocoaPods consumers must migrate to Swift Package Manager to adopt the upcoming release.
-- The obsolete Travis CI configuration.
-- The legacy plain-text `print` fallback previously used when unified logging was treated as unavailable.
+- CocoaPods distribution (`SwiftBeacon.podspec` and the CocoaPods example project).
+- Legacy plain-text `print` logging fallback.
+- Obsolete Travis CI configuration.
 
 ## [1.0.1] - 2025-01-25
 
