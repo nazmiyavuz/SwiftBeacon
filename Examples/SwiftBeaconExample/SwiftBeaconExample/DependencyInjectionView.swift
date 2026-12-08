@@ -42,9 +42,21 @@ struct DependencyInjectionView: View {
 
     private var headerCard: some View {
         demoCard {
-            Label("Dependency Injection", systemImage: "arrow.triangle.branch")
-                .font(.title2.bold())
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .top, spacing: 12) {
+                    Label("Dependency Injection", systemImage: "arrow.triangle.branch")
+                        .font(.title2.bold())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    ExampleEnvironmentBadge()
+                }
                 .accessibilityAddTraits(.isHeader)
+
+                Text(ExampleAppEnvironment.summary)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 

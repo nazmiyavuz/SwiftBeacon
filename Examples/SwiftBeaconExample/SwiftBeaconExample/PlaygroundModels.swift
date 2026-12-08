@@ -8,6 +8,52 @@
 import SwiftBeacon
 import SwiftUI
 
+/// Example-app environment derived from the app target's `DEBUG` compilation condition.
+/// Matches the Beacon(Dev) (Debug) and Beacon(Prod) (Release) schemes.
+enum ExampleAppEnvironment {
+    static var name: String {
+        #if DEBUG
+        "Dev"
+        #else
+        "Prod"
+        #endif
+    }
+
+    static var buildConfiguration: String {
+        #if DEBUG
+        "Debug"
+        #else
+        "Release"
+        #endif
+    }
+
+    static var summary: String {
+        "\(name) · \(buildConfiguration)"
+    }
+
+    static var badgeColor: Color {
+        #if DEBUG
+        .orange
+        #else
+        .green
+        #endif
+    }
+}
+
+/// Compact Dev/Prod chip for screen headers.
+struct ExampleEnvironmentBadge: View {
+    var body: some View {
+        Text(ExampleAppEnvironment.name)
+            .font(.caption.weight(.bold))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(ExampleAppEnvironment.badgeColor.opacity(0.18))
+            .foregroundStyle(ExampleAppEnvironment.badgeColor)
+            .clipShape(Capsule())
+            .accessibilityLabel("\(ExampleAppEnvironment.name) environment, \(ExampleAppEnvironment.buildConfiguration)")
+    }
+}
+
 enum LoggerMode: String, CaseIterable, Identifiable {
     case shared = "Shared"
     case standard = "Default"

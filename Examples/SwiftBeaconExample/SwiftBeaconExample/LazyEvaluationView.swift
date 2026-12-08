@@ -17,20 +17,11 @@ struct LazyEvaluationView: View {
     @State private var evaluationBox = CounterBox()
     @State private var formattingBox = CounterBox()
 
-    private var applicationBuildConfiguration: String {
-        #if DEBUG
-        "Debug"
-        #else
-        "Release"
-        #endif
-    }
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 headerCard
                 explanationCard
-                buildConfigurationCard
                 countersCard
                 actionsCard
                 codePreviewCard
@@ -44,9 +35,21 @@ struct LazyEvaluationView: View {
 
     private var headerCard: some View {
         demoCard {
-            Label("Lazy Evaluation", systemImage: "function")
-                .font(.title2.bold())
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .top, spacing: 12) {
+                    Label("Lazy Evaluation", systemImage: "function")
+                        .font(.title2.bold())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    ExampleEnvironmentBadge()
+                }
                 .accessibilityAddTraits(.isHeader)
+
+                Text(ExampleAppEnvironment.summary)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -55,21 +58,7 @@ struct LazyEvaluationView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("SwiftBeacon accepts the message as an `@autoclosure`. The expression is evaluated only when the library target is compiled with `DEBUG`. This screen passes a real message-producing value into `SwiftBeacon.shared.info` and counts what actually runs.")
                     .font(.body)
-                Text("Custom `Beaconable` conformers are not shown here; they define their own evaluation rules.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    private var buildConfigurationCard: some View {
-        demoCard {
-            VStack(alignment: .leading, spacing: 8) {
-                Label("Application Build", systemImage: "hammer.fill")
-                    .font(.headline)
-                Text(applicationBuildConfiguration)
-                    .font(.title3.weight(.semibold))
-                Text("This label describes the example app target. SwiftBeacon’s logging gate is the `DEBUG` condition on the library target. Rebuild or run the matching configuration to compare Debug and Release counter behavior. Accessing a logger may still involve ordinary Swift work even when a logging call performs no message evaluation.")
+                Text("Run Beacon(Dev) for Debug counters and Beacon(Prod) for Release. Custom `Beaconable` conformers define their own evaluation rules.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

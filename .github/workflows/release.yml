@@ -133,8 +133,7 @@ jobs:
         run: |
           xcodebuild \
             -project Examples/SwiftBeaconExample/SwiftBeaconExample.xcodeproj \
-            -scheme SwiftBeaconExample \
-            -configuration Debug \
+            -scheme 'Beacon(Dev)' \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/ExampleDerivedData-Debug" \
             CODE_SIGNING_ALLOWED=NO \
@@ -145,8 +144,7 @@ jobs:
         run: |
           xcodebuild \
             -project Examples/SwiftBeaconExample/SwiftBeaconExample.xcodeproj \
-            -scheme SwiftBeaconExample \
-            -configuration Release \
+            -scheme 'Beacon(Prod)' \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/ExampleDerivedData-Release" \
             CODE_SIGNING_ALLOWED=NO \

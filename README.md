@@ -38,7 +38,7 @@ Then add the library product to the consuming target's `dependencies` array:
 
 Use `import SwiftBeacon` in that target's Swift files.
 
-**Version note:** This README describes the current unreleased `2.0.0` source while installation snippets still pin the last published tag, `1.0.1`. Published `1.0.1` declared iOS 12+ and macOS 12+, suppressed Release *output* while still evaluating and formatting messages, retained a plain-text fallback on older OS versions, and shipped CocoaPods. The current source raises the iOS/iPadOS minimum to 15.0, uses Apple's `Logger` only, skips Release message evaluation and formatting, and adds checked `Sendable` conformance, `Beaconable` convenience methods, and `SwiftBeacon.shared`.
+**Version note:** This README describes the current unreleased `2.0.0` source while installation snippets still pin the last published tag, `1.0.1`. Published `1.0.1` declared iOS 12+ and macOS 12+, suppressed Release _output_ while still evaluating and formatting messages, retained a plain-text fallback on older OS versions, and shipped CocoaPods. The current source raises the iOS/iPadOS minimum to 15.0, uses Apple's `Logger` only, skips Release message evaluation and formatting, and adds checked `Sendable` conformance, `Beaconable` convenience methods, and `SwiftBeacon.shared`.
 
 **Immediately before publishing `2.0.0`:** change both installation snippets from `1.0.1` to `2.0.0` (Xcode “Up to Next Major Version” starting version and the SwiftPM `from:` version), then remove or rewrite this version note for the published release.
 

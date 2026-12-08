@@ -18,7 +18,7 @@ This example always builds against the SwiftBeacon package at the repository roo
 
 1. Clone or open this repository checkout.
 2. In Xcode, open **`Examples/SwiftBeaconExample/SwiftBeaconExample.xcodeproj`**.
-3. Select the shared scheme **SwiftBeaconExample**.
+3. Select the shared scheme **Beacon(Dev)** (Debug) or **Beacon(Prod)** (Release). Prefer **Beacon(Dev)** for day-to-day work.
 4. Choose an iOS Simulator destination and run.
 
 Prefer the `.xcodeproj`. The example already references the local package via `XCLocalSwiftPackageReference` (`../../`). Opening the package root (`Package.swift`) and the example project at the same time can produce an “already opened from another project” conflict.

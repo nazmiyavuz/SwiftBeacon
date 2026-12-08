@@ -22,14 +22,6 @@ struct ContentView: View {
     @State private var didCopyCode = false
     @ScaledMetric(relativeTo: .body) private var messageEditorMinHeight: CGFloat = 88
 
-    private var applicationBuildConfiguration: String {
-        #if DEBUG
-        "Debug"
-        #else
-        "Release"
-        #endif
-    }
-
     private var activeLogger: any Beaconable {
         switch loggerMode {
         case .shared:
@@ -57,7 +49,6 @@ struct ContentView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 headerSection
-                buildConfigurationSection
                 loggerConfigurationSection
                 messageConfigurationSection
                 severitySection
@@ -85,28 +76,21 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("SwiftBeacon")
                         .font(.largeTitle.bold())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                     Text("Logging Playground")
                         .font(.title3)
                         .foregroundStyle(.secondary)
+                    Text(ExampleAppEnvironment.summary)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-                Spacer(minLength: 0)
+                ExampleEnvironmentBadge()
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
-        }
-    }
-
-    private var buildConfigurationSection: some View {
-        playgroundCard {
-            VStack(alignment: .leading, spacing: 8) {
-                sectionTitle("Application Build", systemImage: "hammer.fill")
-                Text(applicationBuildConfiguration)
-                    .font(.title3.weight(.semibold))
-                Text("This label reflects the example app target's DEBUG compilation condition. It does not independently verify how the SwiftBeacon package target was compiled.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
         }
     }
 
