@@ -48,13 +48,13 @@ public struct SwiftBeacon {
         shouldLogContext: Bool,
         context: Context
     ) {
+        #if DEBUG
         let logComponents = ["[\(level.prefix)", "\(message())]"]
         
         var fullString = logComponents.joined(separator: " ")
         if shouldLogContext {
             fullString += " → \(context.description)"
         }
-        #if DEBUG
         if #available (macOS 10.15, iOS 15.0, *) {
             handleLog(level: level, message: fullString)
         } else {
