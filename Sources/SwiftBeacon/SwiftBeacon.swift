@@ -18,11 +18,10 @@ import OSLog
 /// ```
 ///
 /// When the SwiftBeacon target is compiled with `DEBUG`, each method evaluates its
-/// message once and attempts output. Without `DEBUG`, all eight methods are silent
-/// and skip message evaluation and formatting. Keep required work outside logging expressions.
+/// message once and attempts output through Apple's `Logger`. Without `DEBUG`, all
+/// eight methods are silent and skip message evaluation and formatting. Keep required
+/// work outside logging expressions.
 ///
-/// On supported macOS versions and iOS 15 or later, messages go to Apple's unified
-/// logging system. On iOS 12–14, the fallback prints plain text without OSLog privacy redaction.
 /// Checked `Sendable` conformance lets you pass a logger between actors.
 public struct SwiftBeacon: Sendable {
     
@@ -37,20 +36,15 @@ public struct SwiftBeacon: Sendable {
     
     /// Creates a logger with a category you can use to filter unified log entries.
     ///
-    /// This initializer is available on iOS 15 and later and on all supported macOS versions.
-    ///
     /// - Parameter logName: The category name. If omitted or `nil`, the category is `"SwiftBeacon"`.
-    @available(macOS 10.15, iOS 15.0, *)
     public init(logName: String? = nil) {
         _logName = logName
     }
     
-    @available(macOS 10.15, iOS 15.0, *)
     private var logName: String {
         _logName ?? "SwiftBeacon"
     }
     
-    @available(macOS 10.15, iOS 15.0, *)
     fileprivate var logger: Logger {
         .init(subsystem: subsystem ?? "", category: logName)
     }
@@ -69,15 +63,10 @@ public struct SwiftBeacon: Sendable {
         if shouldLogContext {
             fullString += " → \(context.description)"
         }
-        if #available (macOS 10.15, iOS 15.0, *) {
-            handleLog(level: level, message: fullString)
-        } else {
-            print(fullString)
-        }
+        handleLog(level: level, message: fullString)
         #endif
     }
     
-    @available(macOS 10.15, iOS 15.0, *)
     func handleLog(
         level: LogLevel,
         message: String

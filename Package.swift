@@ -6,7 +6,7 @@ import PackageDescription
 let package = Package(
     name: "SwiftBeacon",
     platforms: [
-      .macOS(.v12), .iOS(.v12)
+      .macOS(.v12), .iOS(.v15)
     ],
     products: [
         .library(

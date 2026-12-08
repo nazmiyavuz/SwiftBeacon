@@ -1,10 +1,10 @@
 # SwiftBeacon
 
-SwiftBeacon is a lightweight Swift logging library for application development and local diagnostics on iOS and macOS. It provides eight severity levels, lazy message evaluation, and automatic source context. It uses Apple's unified logging on supported systems and has no external dependencies.
+SwiftBeacon is a lightweight Swift logging library for application development and local diagnostics on iOS and macOS. It provides eight severity levels, lazy message evaluation, and automatic source context. It uses Apple's unified logging and has no external dependencies.
 
 ## Installation
 
-SwiftBeacon is distributed through [Swift Package Manager](https://www.swift.org/documentation/package-manager/). It requires Swift tools 6.0 or later and supports iOS 12+ and macOS 12+.
+SwiftBeacon is distributed through [Swift Package Manager](https://www.swift.org/documentation/package-manager/). It requires Swift tools 6.0 or later and supports iOS 15+ and macOS 12+.
 
 ### In Xcode
 
@@ -28,11 +28,11 @@ Then add the library product to the consuming target's `dependencies` array:
 
 Use `import SwiftBeacon` in that target's Swift files.
 
-**Version note:** This README describes the current source. If SwiftPM resolves `1.0.1`, Release builds suppress output but still evaluate and format messages. Release message laziness, checked `Sendable` conformance, and the `Beaconable` convenience methods were added after that tag.
+**Version note:** This README describes the current unreleased source. Published `1.0.1` declared iOS 12+ and macOS 12+, suppressed Release output while still evaluating and formatting messages, and retained a plain-text fallback for older iOS versions. The current source raises the iOS minimum to 15, uses Apple's `Logger` only, and adds Release message laziness, checked `Sendable` conformance, and `Beaconable` convenience methods after that tag.
 
 ## Usage
 
-Create a logger where you need it. `SwiftBeacon()` uses the default category `"SwiftBeacon"` on the unified logging path.
+Create a logger where you need it. `SwiftBeacon()` uses the default category `"SwiftBeacon"`.
 
 ```swift
 import SwiftBeacon
@@ -41,13 +41,11 @@ let logger = SwiftBeacon()
 logger.debug("Application started")
 ```
 
-On iOS 15+ and all supported macOS versions, use `logName` to choose a category you can filter by:
+Use `logName` to choose a category you can filter by in unified logging tools:
 
 ```swift
-if #available(iOS 15.0, *) {
-    let uiDesignLogger = SwiftBeacon(logName: "uiDesign")
-    uiDesignLogger.info("Layout updated")
-}
+let uiDesignLogger = SwiftBeacon(logName: "uiDesign")
+uiDesignLogger.info("Layout updated")
 ```
 
 The concrete `SwiftBeacon` type has compiler-checked `Sendable` conformance, so an instance can cross Swift 6 actor isolation boundaries. You can also call its logging methods through `any Beaconable`. The protocol itself requires neither `Sendable` conformance nor Debug-only logging; custom conformers choose when to evaluate and emit messages.
@@ -78,8 +76,8 @@ logger.info("Application started", shouldLogContext: false)
 
 Logging depends on whether `DEBUG` is defined **when the SwiftBeacon library target is compiled**. Under standard SwiftPM configurations:
 
-- **Debug:** All eight methods evaluate the message expression once, format it, include source context when enabled, and attempt output. A logging tool's filters and privacy settings can affect what you see.
-- **Release:** None of the eight methods evaluate or format the message, emit output, or print source context. This includes `error`, `critical`, and `fault`.
+- **Debug:** All eight methods evaluate the message expression once, format it, include source context when enabled, and attempt output through Apple's `Logger`. A logging tool's filters and privacy settings can affect what you see.
+- **Release:** None of the eight methods evaluate or format the message, emit output, or include source context. This includes `error`, `critical`, and `fault`.
 
 There is no runtime switch to enable Release logging. Custom build configurations may define `DEBUG` differently; the compilation condition, not the configuration name, determines the behavior.
 
@@ -103,9 +101,7 @@ logger.info(result)
 
 ## Privacy and local logging
 
-**Apple unified logging.** The implementation checks `#available(macOS 10.15, iOS 15.0, *)`. Within the package's supported platforms, that routes Debug output to Apple's `Logger` on macOS 12+ and iOS 15+. SwiftBeacon passes the entire formatted line, including any source context, as a single interpolated `String` with no explicit privacy setting. The text may be redacted under Apple's logging policies. SwiftBeacon does not offer per-message privacy controls.
-
-**Legacy fallback.** On iOS 12–14, the Debug branch calls `print` with the formatted line. This is plain-text output with no OSLog privacy redaction. This describes the source path; it has not been verified on those older runtimes.
+**Apple unified logging.** Debug output goes to Apple's `Logger` on all supported platforms. SwiftBeacon passes the entire formatted line, including any source context, as a single interpolated `String` with no explicit privacy setting. The text may be redacted under Apple's logging policies. SwiftBeacon does not offer per-message privacy controls.
 
 SwiftBeacon itself does not send logs to a server, include networking, collect analytics or telemetry, or maintain its own persistent log storage. No account or API key is required. The operating system may retain unified log records under its own policies.
 

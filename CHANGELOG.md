@@ -20,7 +20,9 @@ even if GitHub Release publication fails.
 ### Changed
 
 - The package uses SwiftPM's standard `Sources` and `Tests` layout.
-- The README explains the `DEBUG` compilation condition, message evaluation, and the privacy differences between unified logging and the plain-text fallback.
+- The minimum iOS deployment target is 15.0. Apps that still target iOS 12–14 cannot adopt this unreleased line without raising their own deployment floor.
+- Debug logging always uses Apple's `Logger`. Legacy availability branching around the logging backend has been removed.
+- The README documents the `DEBUG` compilation condition, lazy message evaluation, and OSLog privacy behavior for the current Logger-only backend.
 
 ### Fixed
 
@@ -31,6 +33,7 @@ even if GitHub Release publication fails.
 
 - CocoaPods distribution and the legacy example project. CocoaPods consumers must migrate to Swift Package Manager to adopt the upcoming release.
 - The obsolete Travis CI configuration.
+- The legacy plain-text `print` fallback previously used when unified logging was treated as unavailable.
 
 ## [1.0.1] - 2025-01-25
 
