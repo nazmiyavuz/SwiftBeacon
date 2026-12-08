@@ -1,6 +1,5 @@
 //
 //  SwiftBeacon.swift
-//  Pods
 //
 //  Created by Nazmi Yavuz on 9.12.2024.
 //
@@ -8,25 +7,39 @@
 import Foundation
 import OSLog
 
-/// A struct to log codes in the project.
+/// A lightweight logger for local development diagnostics.
+///
+/// Call a severity method on an instance to log a message with the caller's filename,
+/// line number, and function. Pass `shouldLogContext: false` to omit that context.
+///
+/// ```swift
+/// let logger = SwiftBeacon()
+/// logger.info("Application started")
+/// ```
+///
+/// When the SwiftBeacon target is compiled with `DEBUG`, each method evaluates its
+/// message once and attempts output. Without `DEBUG`, all eight methods are silent
+/// and skip message evaluation and formatting. Keep required work outside logging expressions.
+///
+/// On supported macOS versions and iOS 15 or later, messages go to Apple's unified
+/// logging system. On iOS 12–14, the fallback prints plain text without OSLog privacy redaction.
+/// Checked `Sendable` conformance lets you pass a logger between actors.
 public struct SwiftBeacon: Sendable {
     
-    /// Using your bundle identifier is a great way to provide a unique identifier.
     private var subsystem = Bundle.main.bundleIdentifier
     
     private var _logName: String? = nil
     
-    /// A init function which can be used under some versions.
-    ///
-    /// under of (macOS 10.15, iOS 15.0, *)
+    /// Creates a logger that uses the default `"SwiftBeacon"` category for unified logging.
     public init() {
         _logName = nil
     }
     
-    /// A init function which can be used over some versions.
+    /// Creates a logger with a category you can use to filter unified log entries.
     ///
-    /// over this versions:
-    /// (macOS 10.15, iOS 15.0, *)
+    /// This initializer is available on iOS 15 and later and on all supported macOS versions.
+    ///
+    /// - Parameter logName: The category name. If omitted or `nil`, the category is `"SwiftBeacon"`.
     @available(macOS 10.15, iOS 15.0, *)
     public init(logName: String? = nil) {
         _logName = logName
@@ -48,6 +61,7 @@ public struct SwiftBeacon: Sendable {
         shouldLogContext: Bool,
         context: Context
     ) {
+        // Keep message evaluation and formatting inside the guard so disabled calls skip both.
         #if DEBUG
         let logComponents = ["[\(level.prefix)", "\(message())]"]
         
