@@ -25,9 +25,9 @@ import OSLog
 /// Checked `Sendable` conformance lets you pass a logger between actors.
 public struct SwiftBeacon: Sendable {
     
-    private var subsystem = Bundle.main.bundleIdentifier
+    private let subsystem = Bundle.main.bundleIdentifier
     
-    private var _logName: String? = nil
+    private let _logName: String?
     
     /// Creates a logger that uses the default `"SwiftBeacon"` category for unified logging.
     public init() {
@@ -45,7 +45,7 @@ public struct SwiftBeacon: Sendable {
         _logName ?? "SwiftBeacon"
     }
     
-    fileprivate var logger: Logger {
+    private var logger: Logger {
         .init(subsystem: subsystem ?? "", category: logName)
     }
     

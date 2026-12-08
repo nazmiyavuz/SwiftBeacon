@@ -107,11 +107,11 @@ public protocol Beaconable {
     ///   - line: The line number in that file.
     ///   - function: The function associated with the call.
     func error(
-    _ message: @autoclosure () -> Any,
-    shouldLogContext: Bool,
-    file: String,
-    line: Int,
-    function: String
+        _ message: @autoclosure () -> Any,
+        shouldLogContext: Bool,
+        file: String,
+        line: Int,
+        function: String
     )
     
     /// Reports a serious failure that needs prompt attention.

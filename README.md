@@ -99,6 +99,17 @@ let result = saveApplicationData()
 logger.info(result)
 ```
 
+### Optional values
+
+The message parameter is `@autoclosure () -> Any`. Passing an `Optional` directly can trigger Swift's implicit Optional-to-`Any` coercion warning, which becomes an error when warnings are treated as errors. Cast to `Any`, or supply a non-optional fallback:
+
+```swift
+let username: String? = "Nazmi"
+
+beacon.info(username as Any)
+beacon.info(username ?? "Unknown")
+```
+
 ## Privacy and local logging
 
 **Apple unified logging.** Debug output goes to Apple's `Logger` on all supported platforms. SwiftBeacon passes the entire formatted line, including any source context, as a single interpolated `String` with no explicit privacy setting. The text may be redacted under Apple's logging policies. SwiftBeacon does not offer per-message privacy controls.
