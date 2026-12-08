@@ -30,6 +30,10 @@ Use `import SwiftBeacon` in that target's Swift files.
 
 **Version note:** This README describes the current unreleased source. Published `1.0.1` declared iOS 12+ and macOS 12+, suppressed Release output while still evaluating and formatting messages, and retained a plain-text fallback for older iOS versions. The current source raises the iOS minimum to 15, uses Apple's `Logger` only, and adds Release message laziness, checked `Sendable` conformance, `Beaconable` convenience methods, and `SwiftBeacon.shared` after that tag.
 
+## Example Application
+
+An iOS SwiftUI example under [`Examples/SwiftBeaconExample`](Examples/SwiftBeaconExample) demonstrates the logging playground, lazy message evaluation, and `Beaconable` dependency injection against this repository checkout. See that directory’s [README](Examples/SwiftBeaconExample/README.md) for open/run instructions. Open `SwiftBeaconExample.xcodeproj` rather than adding the package root as a second workspace document.
+
 ## Usage
 
 Create a logger where you need it. `SwiftBeacon()` uses the default category `"SwiftBeacon"`.

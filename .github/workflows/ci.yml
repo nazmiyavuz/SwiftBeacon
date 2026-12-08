@@ -54,3 +54,27 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             CODE_SIGNING_ALLOWED=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES build
+
+      - name: Build example application Debug
+        run: |
+          xcodebuild \
+            -project Examples/SwiftBeaconExample/SwiftBeaconExample.xcodeproj \
+            -scheme SwiftBeaconExample \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/ExampleDerivedData-Debug" \
+            CODE_SIGNING_ALLOWED=NO \
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
+            build
+
+      - name: Build example application Release
+        run: |
+          xcodebuild \
+            -project Examples/SwiftBeaconExample/SwiftBeaconExample.xcodeproj \
+            -scheme SwiftBeaconExample \
+            -configuration Release \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/ExampleDerivedData-Release" \
+            CODE_SIGNING_ALLOWED=NO \
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
+            build

@@ -20,6 +20,7 @@ struct ContentView: View {
     @State private var attemptedLoggingCalls = 0
     @State private var categoryValidationMessage: String?
     @State private var didCopyCode = false
+    @ScaledMetric(relativeTo: .body) private var messageEditorMinHeight: CGFloat = 88
 
     private var applicationBuildConfiguration: String {
         #if DEBUG
@@ -92,6 +93,7 @@ struct ContentView: View {
                 Spacer(minLength: 0)
             }
             .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
         }
     }
 
@@ -169,7 +171,7 @@ struct ContentView: View {
                 Text("Message")
                     .font(.subheadline.weight(.semibold))
                 TextEditor(text: $message)
-                    .frame(minHeight: 88)
+                    .frame(minHeight: messageEditorMinHeight)
                     .padding(4)
                     .background(Color(.secondarySystemBackground))
                     .cornerRadius(8)
@@ -273,6 +275,7 @@ struct ContentView: View {
                     labeledRow("Category", value: lastAttempt.categoryDescription)
                     labeledRow("Source context", value: lastAttempt.includeSourceContext ? "Enabled" : "Disabled")
                     labeledRow("Message", value: lastAttempt.message)
+                        .textSelection(.enabled)
                     labeledRow("Time", value: Self.attemptFormatter.string(from: lastAttempt.timestamp))
                     Text("Whether output appears depends on the library target's DEBUG compilation condition and unified logging filters.")
                         .font(.footnote)

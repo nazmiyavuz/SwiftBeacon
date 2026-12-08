@@ -44,6 +44,7 @@ struct DependencyInjectionView: View {
         demoCard {
             Label("Dependency Injection", systemImage: "arrow.triangle.branch")
                 .font(.title2.bold())
+                .accessibilityAddTraits(.isHeader)
         }
     }
 
@@ -98,12 +99,14 @@ struct DependencyInjectionView: View {
                     performOperation()
                 }
                 .buttonStyle(.borderedProminent)
+                .frame(minHeight: 44)
                 .accessibilityLabel("Perform operation")
 
                 Button("Reset") {
                     resetDemonstration()
                 }
                 .buttonStyle(.bordered)
+                .frame(minHeight: 44)
                 .disabled(operationCount == 0 && mockRecords.isEmpty)
                 .accessibilityLabel("Reset injection demonstration")
             }
@@ -167,6 +170,7 @@ struct DependencyInjectionView: View {
                     .padding(12)
                     .background(Color(.secondarySystemBackground))
                     .cornerRadius(8)
+                    .accessibilityLabel("Swift code example")
             }
         }
     }

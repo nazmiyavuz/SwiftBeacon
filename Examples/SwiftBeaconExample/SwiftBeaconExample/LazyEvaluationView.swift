@@ -46,6 +46,7 @@ struct LazyEvaluationView: View {
         demoCard {
             Label("Lazy Evaluation", systemImage: "function")
                 .font(.title2.bold())
+                .accessibilityAddTraits(.isHeader)
         }
     }
 
@@ -97,12 +98,14 @@ struct LazyEvaluationView: View {
                     executeLoggingCall()
                 }
                 .buttonStyle(.borderedProminent)
+                .frame(minHeight: 44)
                 .accessibilityLabel("Execute logging call")
 
                 Button("Reset") {
                     resetCounters()
                 }
                 .buttonStyle(.bordered)
+                .frame(minHeight: 44)
                 .disabled(attemptCount == 0 && evaluationCount == 0 && formattingCount == 0)
                 .accessibilityLabel("Reset evaluation counters")
             }
@@ -131,6 +134,7 @@ struct LazyEvaluationView: View {
                     .padding(12)
                     .background(Color(.secondarySystemBackground))
                     .cornerRadius(8)
+                    .accessibilityLabel("Swift code example")
             }
         }
     }
