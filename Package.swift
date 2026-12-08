@@ -6,7 +6,7 @@ import PackageDescription
 let package = Package(
     name: "SwiftBeacon",
     platforms: [
-      .macOS(.v12), .iOS(.v12)
+      .macOS(.v12), .iOS(.v15)
     ],
     products: [
         .library(
@@ -14,8 +14,7 @@ let package = Package(
             targets: ["SwiftBeacon"])
     ],
     targets: [
-        .target(
-            name: "SwiftBeacon",
-            path: "SwiftBeacon/Classes")
+        .target(name: "SwiftBeacon"),
+        .testTarget(name: "SwiftBeaconTests", dependencies: ["SwiftBeacon"])
     ]
 )

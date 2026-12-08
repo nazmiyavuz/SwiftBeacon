@@ -1,0 +1,79 @@
+name: SwiftBeacon CI
+
+on:
+  push:
+    branches:
+      - main
+      - development
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: SwiftPM tests and iOS Simulator build
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Show toolchain
+        run: |
+          swift --version
+          xcodebuild -version
+          xcode-select -p
+
+      - name: Inspect package
+        run: |
+          swift package dump-package
+          swift package describe
+
+      - name: Build and test Debug
+        run: |
+          swift build -Xswiftc -warnings-as-errors
+          swift test -Xswiftc -warnings-as-errors
+
+      - name: Build and test Release
+        run: |
+          swift build -c release -Xswiftc -warnings-as-errors
+          swift test -c release -Xswiftc -warnings-as-errors
+
+      - name: Build for iOS Simulator
+        run: |
+          xcodebuild -scheme SwiftBeacon -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES build
+
+      - name: Build example application Debug
+        run: |
+          xcodebuild \
+            -project Examples/SwiftBeaconExample/SwiftBeaconExample.xcodeproj \
+            -scheme 'Beacon(Dev)' \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/ExampleDerivedData-Debug" \
+            CODE_SIGNING_ALLOWED=NO \
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
+            build
+
+      - name: Build example application Release
+        run: |
+          xcodebuild \
+            -project Examples/SwiftBeaconExample/SwiftBeaconExample.xcodeproj \
+            -scheme 'Beacon(Prod)' \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/ExampleDerivedData-Release" \
+            CODE_SIGNING_ALLOWED=NO \
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
+            build
