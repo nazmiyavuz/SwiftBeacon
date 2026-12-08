@@ -1,0 +1,181 @@
+name: SwiftBeacon Release
+
+"on":
+  push:
+    tags: ['[0-9]*.[0-9]*.[0-9]*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify:
+    name: Verify tagged source
+    if: github.event.deleted == false
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    outputs:
+      tag_oid: ${{ steps.identity.outputs.tag_oid }}
+      notes: ${{ steps.changelog.outputs.notes }}
+    steps:
+      - name: Check out the triggering revision and full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate stable tag and main ancestry
+        id: identity
+        run: |
+          version='(0|[1-9][0-9]*)'
+          if [[ "$GITHUB_REF" != "refs/tags/$GITHUB_REF_NAME" ||
+                ! "$GITHUB_REF_NAME" =~ ^$version\.$version\.$version$ ]]; then
+            echo 'Expected a stable MAJOR.MINOR.PATCH tag without a prefix or leading zeros.' >&2
+            exit 1
+          fi
+          commit=$(git rev-parse --verify "${GITHUB_REF}^{commit}")
+          if [[ "$commit" != "$(git rev-parse HEAD)" || "$commit" != "$(git rev-parse --verify "${GITHUB_SHA}^{commit}")" ]]; then
+            echo 'The tag does not resolve to the triggering commit and checked-out HEAD.' >&2
+            exit 1
+          fi
+          # Tag pushes do not always populate origin/main; fetch it explicitly for ancestry.
+          git fetch --no-tags --quiet origin '+refs/heads/main:refs/remotes/origin/main'
+          git merge-base --is-ancestor "$commit" refs/remotes/origin/main || {
+            echo 'Cannot establish that the tagged commit is reachable from origin/main.' >&2
+            exit 1
+          }
+          # Keep the unpeeled object ID: it binds an annotated tag to this exact commit too.
+          oid=$(git rev-parse --verify "$GITHUB_REF")
+          echo "tag_oid=$oid" >> "$GITHUB_OUTPUT"
+
+      - name: Extract the matching changelog section
+        id: changelog
+        shell: python3 {0}
+        run: |
+          import base64, os, re
+          from pathlib import Path
+
+          path = Path("CHANGELOG.md")
+          if not path.is_file() or path.is_symlink():
+              raise SystemExit("Expected CHANGELOG.md in the tagged source.")
+          tag = os.environ["GITHUB_REF_NAME"]
+          heading = re.compile(rf"## \[{re.escape(tag)}\](?: - \d{{4}}-\d{{2}}-\d{{2}})?")
+          sections, prose, body, fence = [], [], None, None
+          for line in path.read_text(encoding="utf-8").splitlines():
+              link = None
+              marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+              if fence:
+                  if re.fullmatch(rf" {{0,3}}{fence[0]}{{{len(fence)},}}[ \t]*", line):
+                      fence = None
+              elif marker:
+                  fence = marker[1]
+              elif re.match(r"^ {0,3}##(?:\s|$)", line):
+                  body = None
+                  if heading.fullmatch(line.strip()):
+                      body = []
+                      sections.append(body)
+                  continue
+              else:
+                  link = re.match(r"^ {0,3}(\[[^]]+\]):", line)
+                  if body is not None and not link:
+                      prose.append(line)
+              if body is not None:
+                  body.append((line, link))
+          if len(sections) != 1:
+              raise SystemExit(f"Expected exactly one changelog section for {tag}; found {len(sections)}.")
+          # Preserve referenced Markdown links; omit unrelated footer definitions.
+          content = "\n".join(prose).casefold()
+          notes = "\n".join(s for s, link in sections[0] if not link or link[1].casefold() in content).strip("\n")
+          # Require meaningful prose outside fences; fences stay in the published notes.
+          text = re.sub(r"<!--.*?(?:-->|\Z)", "", "\n".join(prose), flags=re.S)
+          entries = (s.strip(" \t-*+_`[].:…") for s in text.splitlines()
+                     if not re.match(r"\s*(?:#|`{3,}|~{3,}|\[[^]]+\]:)", s))
+          placeholder = (r"(?i)(?:(?:todo|tbd|tba)(?:\s*[:-].*)?|n/?a|none(?: yet)?|placeholder|coming soon|"
+                         r"to be (?:announced|determined)|(?:no (?:changes|entries|release notes)|nothing)(?: yet)?)")
+          if not any(re.search(r"\w", s) and not re.fullmatch(placeholder, s) for s in entries):
+              raise SystemExit("The version section needs release notes, not just headings or placeholders.")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("notes=" + base64.b64encode(notes.encode()).decode(), file=out)
+
+      - name: Inspect toolchain and package
+        run: |
+          swift --version
+          xcodebuild -version
+          xcode-select -p
+          swift package dump-package
+          swift package describe
+
+      - name: Build and test Debug and Release
+        run: |
+          swift build -Xswiftc -warnings-as-errors
+          swift test -Xswiftc -warnings-as-errors
+          swift build -c release -Xswiftc -warnings-as-errors
+          swift test -c release -Xswiftc -warnings-as-errors
+
+      - name: Build for iOS Simulator
+        run: |
+          xcodebuild -scheme SwiftBeacon -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES build
+
+      - name: Build example application Debug
+        run: |
+          xcodebuild \
+            -project Examples/SwiftBeaconExample/SwiftBeaconExample.xcodeproj \
+            -scheme 'Beacon(Dev)' \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/ExampleDerivedData-Debug" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Build example application Release
+        run: |
+          xcodebuild \
+            -project Examples/SwiftBeaconExample/SwiftBeaconExample.xcodeproj \
+            -scheme 'Beacon(Prod)' \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/ExampleDerivedData-Release" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+  publish:
+    name: Publish stable release
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish verified notes unless the release already exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_OID: ${{ needs.verify.outputs.tag_oid }}
+          NOTES_B64: ${{ needs.verify.outputs.notes }}
+        run: |
+          # A successful listing includes drafts with this token. API failures stop the job.
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
+          if grep -Fxq -- "$GITHUB_REF_NAME" <<< "$tags"; then
+            echo "Release $GITHUB_REF_NAME already exists; leaving it unchanged."
+            exit 0
+          fi
+          notes_file=$(mktemp)
+          printf '%s' "${NOTES_B64:?Missing verified notes}" | base64 --decode > "$notes_file"
+          remote_oid=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$GITHUB_REF_NAME" --jq '.object.sha')
+          if [[ "$remote_oid" != "${TAG_OID:?Missing verified tag identity}" ]]; then
+            echo 'Remote tag changed after verification; refusing to publish.' >&2
+            exit 1
+          fi
+          # Curated notes are prepended; --generate-notes appends GitHub's commit summary.
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" --verify-tag --notes-file "$notes_file" --generate-notes
