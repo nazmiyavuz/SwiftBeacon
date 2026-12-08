@@ -10,7 +10,9 @@ even if GitHub Release publication fails.
 
 ## [Unreleased]
 
-## [2.0.0]
+## [2.0.0] - 2026-12-08
+
+**Full changelog:** [Changes since 1.0.1](https://github.com/nazmiyavuz/SwiftBeacon/compare/1.0.1...2.0.0).
 
 ### Added
 
