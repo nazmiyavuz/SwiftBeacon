@@ -15,6 +15,11 @@ struct SwiftBeaconTests {
         }
     }
 
+    @Test func swiftBeaconIsSendable() {
+        func requireSendable<T: Sendable>(_: T) {}
+        requireSendable(SwiftBeacon())
+    }
+
     @Test(arguments: Method.allCases, [true, false])
     func messageEvaluationAndFormatting(method: Method, shouldLogContext: Bool) {
         var evaluations = 0

@@ -9,7 +9,7 @@ import Foundation
 import OSLog
 
 /// A struct to log codes in the project.
-public struct SwiftBeacon {
+public struct SwiftBeacon: Sendable {
     
     /// Using your bundle identifier is a great way to provide a unique identifier.
     private var subsystem = Bundle.main.bundleIdentifier
