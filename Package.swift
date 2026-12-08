@@ -14,6 +14,7 @@ let package = Package(
             targets: ["SwiftBeacon"])
     ],
     targets: [
-        .target(name: "SwiftBeacon")
+        .target(name: "SwiftBeacon"),
+        .testTarget(name: "SwiftBeaconTests", dependencies: ["SwiftBeacon"])
     ]
 )
