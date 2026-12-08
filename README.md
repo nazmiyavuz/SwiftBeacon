@@ -5,64 +5,31 @@
 
 A lightweight library to log your codes and errors safely.
 
-## Example
-
-To run the example project, clone the repo, and run `pod install` from the Example directory first.
-
 ## Installation
 
-SwiftBeacon is available through [CocoaPods](https://cocoapods.org). To install
-it, simply add the following line to your Podfile:
+SwiftBeacon is distributed through [Swift Package Manager](https://www.swift.org/documentation/package-manager/). It requires Swift tools 6.0 or later and supports iOS 12+ and macOS 12+.
 
-```ruby
-pod 'SwiftBeacon'
+### In Xcode
+
+1. Select **File > Add Package Dependencies…** and enter `https://github.com/nazmiyavuz/SwiftBeacon.git`.
+2. Choose **Up to Next Major Version** starting at `1.0.1`, then click **Add Package**.
+3. Add the **SwiftBeacon** library product to the target that will use it.
+
+### In another Swift package
+
+Add this entry to the package-level `dependencies` array in your `Package.swift`:
+
+```swift
+.package(url: "https://github.com/nazmiyavuz/SwiftBeacon.git", from: "1.0.1")
 ```
 
-### CocoaPods
+Then add the library product to the consuming target's `dependencies` array:
 
-#### Simply
-
-Simply add the following line to your Podfile:
-
-```ruby
-pod 'SwiftBeacon'
+```swift
+.product(name: "SwiftBeacon", package: "SwiftBeacon")
 ```
 
-##### For the stable version
-
-```ruby
-pod 'SwiftBeacon', :git => 'https://github.com/nazmiyavuz/SwiftBeacon.git', :branch => 'main'
-```
-
-or
-
-```ruby
-platform :ios, '12.0'
-use_frameworks!
-
-target '<Your Target Name>' do
-
-    pod 'SwiftBeacon', :git => 'https://github.com/nazmiyavuz/SwiftBeacon.git', :branch => 'main'
-
-end
-```
-
-#### For the exact version
-
-```ruby
-pod 'SwiftBeacon', '~> 1.0.5'
-```
-
-### Swift Package Manager
-
-SwiftBeacon is available through [Swift Package Manager](https://swift.org/package-manager/). To install
-it, in Xcode select `File` > `Add Package Dependencies...` and add SwiftBeacon repository URL:
-
-```url
-https://github.com/nazmiyavuz/SwiftBeacon.git
-```
-
-Note: Please update the latest version or `main` branch of the SwiftBeacon repository in order to get the latest features.
+Use `import SwiftBeacon` in that target's Swift files.
 
 ## Usage
 

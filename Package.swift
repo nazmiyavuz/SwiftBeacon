@@ -14,8 +14,6 @@ let package = Package(
             targets: ["SwiftBeacon"])
     ],
     targets: [
-        .target(
-            name: "SwiftBeacon",
-            path: "SwiftBeacon/Classes")
+        .target(name: "SwiftBeacon")
     ]
 )
