@@ -25,6 +25,13 @@ import OSLog
 /// Checked `Sendable` conformance lets you pass a logger between actors.
 public struct SwiftBeacon: Sendable {
     
+    /// Shared immutable logger that uses the default `"SwiftBeacon"` category.
+    ///
+    /// Prefer this when you want a convenient default instance. Create a separate
+    /// `SwiftBeacon(logName:)` when you need an independent named category, or pass
+    /// any `SwiftBeacon` value—including ``shared``—as `any Beaconable` for injection.
+    public static let shared = SwiftBeacon()
+    
     private let subsystem = Bundle.main.bundleIdentifier
     
     private let _logName: String?

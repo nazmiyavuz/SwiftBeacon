@@ -18,6 +18,7 @@ struct SwiftBeaconTests {
     @Test func swiftBeaconIsSendable() {
         func requireSendable<T: Sendable>(_: T) {}
         requireSendable(SwiftBeacon())
+        requireSendable(SwiftBeacon.shared)
     }
 
     @Test(arguments: Method.allCases, [true, false])
@@ -52,6 +53,77 @@ struct SwiftBeaconTests {
             case .fault:    logger.fault(message(), shouldLogContext: shouldLogContext)
             }
         }
+    }
+
+    @Test(arguments: Method.allCases, [true, false])
+    func sharedMessageEvaluationAndFormatting(method: Method, shouldLogContext: Bool) {
+        expectMessageEvaluation { message in
+            switch method {
+            case .trace:    SwiftBeacon.shared.trace(message(), shouldLogContext: shouldLogContext)
+            case .debug:    SwiftBeacon.shared.debug(message(), shouldLogContext: shouldLogContext)
+            case .info:     SwiftBeacon.shared.info(message(), shouldLogContext: shouldLogContext)
+            case .notice:   SwiftBeacon.shared.notice(message(), shouldLogContext: shouldLogContext)
+            case .warning:  SwiftBeacon.shared.warning(message(), shouldLogContext: shouldLogContext)
+            case .error:    SwiftBeacon.shared.error(message(), shouldLogContext: shouldLogContext)
+            case .critical: SwiftBeacon.shared.critical(message(), shouldLogContext: shouldLogContext)
+            case .fault:    SwiftBeacon.shared.fault(message(), shouldLogContext: shouldLogContext)
+            }
+        }
+    }
+
+    @Test func unboundInstanceMethodReferenceRemainsValid() {
+        let makeInfo = SwiftBeacon.info(
+            _:shouldLogContext:file:line:function:
+        )
+        let writeInfo = makeInfo(SwiftBeacon())
+        writeInfo("Message", true, #file, #line, #function)
+
+        let writeShared = makeInfo(SwiftBeacon.shared)
+        writeShared("Shared message", true, #file, #line, #function)
+    }
+
+    @Test func typedInitializerReferenceRemainsValid() {
+        let factory: () -> SwiftBeacon = SwiftBeacon.init
+        let logger = factory()
+        logger.info("Initialized via typed reference")
+        #expect(type(of: logger) == SwiftBeacon.self)
+    }
+
+    @Test func sharedSupportsDependencyInjection() {
+        func useLogger(_ logger: any Beaconable) {
+            logger.info("injected")
+        }
+        func useGeneric<T: Beaconable>(_ logger: T) {
+            logger.debug("generic")
+        }
+
+        useLogger(SwiftBeacon.shared)
+        useGeneric(SwiftBeacon.shared)
+    }
+
+    @Test func sharedConcurrentAccess() async {
+        await withTaskGroup(of: Void.self) { group in
+            for index in 0..<8 {
+                group.addTask {
+                    SwiftBeacon.shared.info("task-\(index)")
+                }
+            }
+        }
+
+        await Task.detached {
+            SwiftBeacon.shared.debug("detached")
+        }.value
+
+        await MainActor.run {
+            SwiftBeacon.shared.notice("main-actor")
+        }
+
+        actor SharedCaller {
+            func log() {
+                SwiftBeacon.shared.warning("actor")
+            }
+        }
+        await SharedCaller().log()
     }
 
     private func expectMessageEvaluation(_ log: (() -> CountedMessage) -> Void) {

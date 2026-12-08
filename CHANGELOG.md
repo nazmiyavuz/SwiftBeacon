@@ -12,6 +12,7 @@ even if GitHub Release publication fails.
 
 ### Added
 
+- `SwiftBeacon.shared` provides an immutable default logger instance for convenient logging without creating a separate instance.
 - `SwiftBeacon` has compiler-checked `Sendable` conformance.
 - `Beaconable` convenience methods capture the caller's source context when logging through the protocol.
 - A Swift Testing regression suite and GitHub Actions CI check Debug and Release behavior. CI also compiles the package for a generic iOS Simulator.

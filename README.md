@@ -28,7 +28,7 @@ Then add the library product to the consuming target's `dependencies` array:
 
 Use `import SwiftBeacon` in that target's Swift files.
 
-**Version note:** This README describes the current unreleased source. Published `1.0.1` declared iOS 12+ and macOS 12+, suppressed Release output while still evaluating and formatting messages, and retained a plain-text fallback for older iOS versions. The current source raises the iOS minimum to 15, uses Apple's `Logger` only, and adds Release message laziness, checked `Sendable` conformance, and `Beaconable` convenience methods after that tag.
+**Version note:** This README describes the current unreleased source. Published `1.0.1` declared iOS 12+ and macOS 12+, suppressed Release output while still evaluating and formatting messages, and retained a plain-text fallback for older iOS versions. The current source raises the iOS minimum to 15, uses Apple's `Logger` only, and adds Release message laziness, checked `Sendable` conformance, `Beaconable` convenience methods, and `SwiftBeacon.shared` after that tag.
 
 ## Usage
 
@@ -48,6 +48,13 @@ let uiDesignLogger = SwiftBeacon(logName: "uiDesign")
 uiDesignLogger.info("Layout updated")
 ```
 
+`SwiftBeacon.shared` is an immutable default logger that also uses the `"SwiftBeacon"` category. It is a convenience entry point, not a mandatory singleton: create independent named instances when you need separate categories, and pass any `SwiftBeacon` value—including `shared`—as `any Beaconable` for dependency injection. Shared logging follows the same Debug and Release contract as other instances: Release builds do not evaluate or format message expressions. Accessing `shared` may still involve Swift's static initialization even when a logging call itself performs no work.
+
+```swift
+SwiftBeacon.shared.info("Application started")
+SwiftBeacon.shared.debug("View appeared")
+```
+
 The concrete `SwiftBeacon` type has compiler-checked `Sendable` conformance, so an instance can cross Swift 6 actor isolation boundaries. You can also call its logging methods through `any Beaconable`. The protocol itself requires neither `Sendable` conformance nor Debug-only logging; custom conformers choose when to evaluate and emit messages.
 
 ### Logging levels
@@ -65,7 +72,7 @@ logger.fault("Fault example")
 
 ### Source context
 
-By default, SwiftBeacon appends the caller's filename (without directories), line number, and function name. For example, the context portion of a formatted message might read ` → App.swift:42 start()`. To omit it for one call:
+By default, SwiftBeacon appends the caller's filename (without directories), line number, and function name. For example, the context portion of a formatted message might read `→ App.swift:42 start()`. To omit it for one call:
 
 ```swift
 logger.info("Application started")
@@ -120,7 +127,7 @@ Local, Debug-only logging is not a privacy guarantee. Do not log passwords, auth
 
 ## Author
 
-nazmiyavuz, nazmiyavuz@gmail.com
+nazmiyavuz, <nazmiyavuz@gmail.com>
 
 ## License
 
