@@ -96,7 +96,8 @@ jobs:
           # Preserve referenced Markdown links; omit unrelated footer definitions.
           content = "\n".join(prose).casefold()
           notes = "\n".join(s for s, link in sections[0] if not link or link[1].casefold() in content).strip("\n")
-          text = re.sub(r"<!--.*?(?:-->|\Z)", "", notes, flags=re.S)
+          # Require meaningful prose outside fences; fences stay in the published notes.
+          text = re.sub(r"<!--.*?(?:-->|\Z)", "", "\n".join(prose), flags=re.S)
           entries = (s.strip(" \t-*+_`[].:…") for s in text.splitlines()
                      if not re.match(r"\s*(?:#|`{3,}|~{3,}|\[[^]]+\]:)", s))
           placeholder = (r"(?i)(?:(?:todo|tbd|tba)(?:\s*[:-].*)?|n/?a|none(?: yet)?|placeholder|coming soon|"
